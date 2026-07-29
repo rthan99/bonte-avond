@@ -1,14 +1,350 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>bonte-avond</title>
-  </head>
-  <body>
-    <main>
-      <h1>bonte-avond</h1>
-      <p>Welcome — this is the project site.</p>
-    </main>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Task Envelopes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Kalam:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#efe4c8;
+    --bg-deep:#161210;
+    --bg-panel:#1f1a15;
+    --kraft:#c9a875;
+    --kraft-dark:#a9855a;
+    --wax:#7c1f2b;
+    --wax-dark:#5c1620;
+    --brass:#b98b3e;
+    --paper:#f4ecd8;
+    --shadow: 0 10px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 50% -10%, #2a221a 0%, var(--bg-deep) 55%);
+    color:var(--ink);
+    font-family:'Courier Prime', monospace;
+    padding: 28px 16px 60px;
+  }
+  .wrap{max-width:480px;margin:0 auto;}
+  header{
+    text-align:center;
+    margin-bottom:30px;
+  }
+  .eyebrow{
+    font-family:'Special Elite', monospace;
+    letter-spacing:.35em;
+    font-size:11px;
+    color:var(--brass);
+    text-transform:uppercase;
+  }
+  h1{
+    font-family:'Kalam', cursive;
+    font-size:38px;
+    margin:6px 0 8px;
+    color:var(--paper);
+    line-height:1.05;
+    transform:rotate(-1deg);
+  }
+  .sub{
+    font-size:13px;
+    color:#a99a80;
+    line-height:1.5;
+  }
+  .progress{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    margin-top:16px;
+  }
+  .dot{
+    width:9px;height:9px;border-radius:50%;
+    background:#3a3128;
+    border:1px solid var(--kraft-dark);
+    transition:background .3s;
+  }
+  .dot.done{background:var(--wax);border-color:var(--wax);}
+
+  .envelope{
+    position:relative;
+    margin-bottom:22px;
+    border-radius:6px;
+    background:
+      linear-gradient(160deg, var(--kraft) 0%, var(--kraft-dark) 100%);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    transition:transform .25s;
+  }
+  .envelope.shake{animation:shake .4s;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-6px);}
+    40%{transform:translateX(6px);}
+    60%{transform:translateX(-4px);}
+    80%{transform:translateX(4px);}
+  }
+  .flap{
+    position:absolute;top:0;left:0;right:0;height:0;
+    border-left:150px solid transparent;
+    border-right:150px solid transparent;
+    border-top:90px solid var(--kraft-dark);
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));
+  }
+  .env-top{
+    position:relative;
+    padding:34px 18px 20px;
+    text-align:center;
+    min-height:70px;
+  }
+  .env-num{
+    font-family:'Special Elite', monospace;
+    font-size:11px;
+    letter-spacing:.25em;
+    color:#4a3b26;
+    text-transform:uppercase;
+  }
+  .env-title{
+    font-family:'Kalam', cursive;
+    font-size:22px;
+    color:#2c2115;
+    margin-top:2px;
+  }
+
+  .seal{
+    width:56px;height:56px;
+    margin:2px auto 0;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #9c2c39, var(--wax) 55%, var(--wax-dark) 100%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Kalam', cursive;
+    font-weight:700;
+    font-size:22px;
+    color:#e9c9a8;
+    box-shadow:0 3px 6px rgba(0,0,0,.4), inset 0 -3px 6px rgba(0,0,0,.3), inset 0 2px 4px rgba(255,255,255,.15);
+    cursor:pointer;
+    border:none;
+    position:relative;
+    transition:transform .15s;
+  }
+  .seal:active{transform:scale(.94);}
+  .seal.cracked{
+    background:radial-gradient(circle at 35% 30%, #6f6f6f, #4a4a4a 55%, #333 100%);
+  }
+  .seal.cracked::after{
+    content:'';
+    position:absolute;inset:0;
+    border-radius:50%;
+    background:
+      linear-gradient(105deg, transparent 46%, rgba(0,0,0,.5) 47%, transparent 49%),
+      linear-gradient(20deg, transparent 60%, rgba(0,0,0,.5) 61%, transparent 63%);
+  }
+
+  .unlock-panel{
+    padding:0 16px;
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .35s ease, padding .35s ease;
+    background:var(--bg-panel);
+  }
+  .unlock-panel.open{
+    max-height:160px;
+    padding:16px 16px;
+  }
+  .unlock-row{display:flex;gap:8px;}
+  .unlock-row input{
+    flex:1;
+    background:#0f0c09;
+    border:1px solid var(--kraft-dark);
+    color:var(--paper);
+    font-family:'Special Elite', monospace;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    padding:11px 10px;
+    border-radius:4px;
+    font-size:14px;
+  }
+  .unlock-row input:focus{outline:2px solid var(--brass);}
+  .unlock-row button{
+    background:var(--brass);
+    color:#241a0d;
+    border:none;
+    border-radius:4px;
+    padding:0 16px;
+    font-family:'Special Elite', monospace;
+    font-size:12px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  .unlock-row button:active{transform:scale(.97);}
+  .hint{
+    font-size:11px;
+    color:#7a6c56;
+    margin-top:8px;
+  }
+  .error-msg{
+    font-size:12px;
+    color:#d97757;
+    margin-top:8px;
+    display:none;
+  }
+  .error-msg.show{display:block;}
+
+  .task-panel{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .45s ease;
+    background:var(--paper);
+  }
+  .task-panel.open{max-height:400px;}
+  .task-inner{
+    padding:20px 18px 22px;
+    color:#2c2115;
+  }
+  .task-label{
+    font-family:'Special Elite', monospace;
+    font-size:10px;
+    letter-spacing:.3em;
+    text-transform:uppercase;
+    color:var(--wax);
+  }
+  .task-text{
+    font-family:'Kalam', cursive;
+    font-size:19px;
+    line-height:1.45;
+    margin-top:8px;
+  }
+
+  footer{
+    text-align:center;
+    margin-top:36px;
+    font-size:11px;
+    color:#5c503e;
+    letter-spacing:.05em;
+  }
+
+  .win{
+    text-align:center;
+    padding:26px 18px;
+    border:1px dashed var(--brass);
+    border-radius:6px;
+    margin-top:10px;
+    font-family:'Kalam', cursive;
+    font-size:20px;
+    color:var(--brass);
+    display:none;
+  }
+  .win.show{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">The Envelope Round</div>
+    <h1>Task Envelopes</h1>
+    <div class="sub">Crack each code to break the seal.<br>Inside: your next task.</div>
+    <div class="progress" id="progress"></div>
+  </header>
+
+  <div id="envelopes"></div>
+
+  <div class="win" id="winMsg">✦ All envelopes opened.<br>Task round complete. ✦</div>
+
+  <footer>tap the seal · enter the code · good luck</footer>
+</div>
+
+<script>
+  // ---- EDIT YOUR TASKS + CODES HERE ----
+  const envelopes = [
+    { title: "Envelope One",   code: "BANANA",  task: "Do an impression of someone else in the room until they guess who it is." },
+    { title: "Envelope Two",   code: "SPROUT7", task: "Balance a spoon on your nose for 20 seconds without using your hands." },
+    { title: "Envelope Three", code: "GOOSE99", task: "Say the alphabet backwards as fast as you can. Everyone else times you." },
+    { title: "Envelope Four",  code: "MUSTARD", task: "Build the tallest tower you can out of whatever's in your pockets or bag. 60 seconds." },
+    { title: "Envelope Five",  code: "WOMBAT1", task: "Give a 30-second motivational speech about a household object of your choice." }
+  ];
+  // ---------------------------------------
+
+  const container = document.getElementById('envelopes');
+  const progressEl = document.getElementById('progress');
+  const winMsg = document.getElementById('winMsg');
+  let openedCount = 0;
+
+  envelopes.forEach((env, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    dot.id = `dot-${i}`;
+    progressEl.appendChild(dot);
+
+    const card = document.createElement('div');
+    card.className = 'envelope';
+    card.id = `env-${i}`;
+    card.innerHTML = `
+      <div class="flap"></div>
+      <div class="env-top">
+        <div class="env-num">No. ${String(i+1).padStart(2,'0')}</div>
+        <div class="env-title">${env.title}</div>
+        <button class="seal" id="seal-${i}" aria-label="Break seal on ${env.title}">✦</button>
+      </div>
+      <div class="unlock-panel" id="panel-${i}">
+        <div class="unlock-row">
+          <input type="text" id="input-${i}" placeholder="ENTER CODE" maxlength="12" autocomplete="off" autocapitalize="characters">
+          <button id="btn-${i}">Unlock</button>
+        </div>
+        <div class="error-msg" id="err-${i}">Not quite. Try again.</div>
+        <div class="hint">Whoever's running the game gives out the code.</div>
+      </div>
+      <div class="task-panel" id="task-${i}">
+        <div class="task-inner">
+          <div class="task-label">Your task</div>
+          <div class="task-text">${env.task}</div>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+
+    const seal = document.getElementById(`seal-${i}`);
+    const panel = document.getElementById(`panel-${i}`);
+    const input = document.getElementById(`input-${i}`);
+    const btn = document.getElementById(`btn-${i}`);
+    const err = document.getElementById(`err-${i}`);
+    const taskPanel = document.getElementById(`task-${i}`);
+    let unlocked = false;
+
+    seal.addEventListener('click', () => {
+      if (unlocked) return;
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) input.focus();
+    });
+
+    function tryUnlock() {
+      if (unlocked) return;
+      const val = input.value.trim().toUpperCase();
+      if (val === env.code.toUpperCase()) {
+        unlocked = true;
+        seal.classList.add('cracked');
+        seal.textContent = '✓';
+        panel.classList.remove('open');
+        taskPanel.classList.add('open');
+        document.getElementById(`dot-${i}`).classList.add('done');
+        openedCount++;
+        if (openedCount === envelopes.length) {
+          winMsg.classList.add('show');
+        }
+      } else {
+        err.classList.add('show');
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        setTimeout(() => err.classList.remove('show'), 1800);
+      }
+    }
+
+    btn.addEventListener('click', tryUnlock);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
+  });
+</script>
+</body>
 </html>
