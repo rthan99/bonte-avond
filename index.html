@@ -199,9 +199,9 @@
     transition:max-height .45s ease;
     background:var(--paper);
   }
-  .task-panel.open{max-height:400px;}
+  .task-panel.open{max-height:700px;}
   .task-inner{
-    padding:20px 18px 22px;
+    padding:34px 20px 38px;
     color:#2c2115;
   }
   .task-label{
@@ -214,8 +214,42 @@
   .task-text{
     font-family:'Kalam', cursive;
     font-size:19px;
-    line-height:1.45;
-    margin-top:8px;
+    line-height:1.6;
+    margin-top:20px;
+    margin-bottom:6px;
+  }
+  .timer-row{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px dashed var(--kraft-dark);
+  }
+  .timer-clock{
+    font-family:'Special Elite', monospace;
+    font-size:22px;
+    color:var(--wax);
+    letter-spacing:.05em;
+  }
+  .timer-caption{
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    color:#7a6c56;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+  .task-text.part2{
+    max-height:0;
+    overflow:hidden;
+    opacity:0;
+    margin-top:0;
+    transition:max-height .5s ease, opacity .6s ease, margin-top .5s ease;
+  }
+  .task-text.part2.revealed{
+    max-height:300px;
+    opacity:1;
+    margin-top:12px;
   }
 
   footer{
@@ -244,8 +278,7 @@
 <div class="wrap">
   <header>
     <div class="eyebrow">The Envelope Round</div>
-    <h1>Task Envelopes</h1>
-    <div class="sub">Crack each code to break the seal.<br>Inside: your next task.</div>
+    <h1>The Spartlende Walfrips<br>Task Master Bonte Avond!</h1>
     <div class="progress" id="progress"></div>
   </header>
 
@@ -259,13 +292,40 @@
 <script>
   // ---- EDIT YOUR TASKS + CODES HERE ----
   const envelopes = [
-    { title: "Envelope One",   code: "BANANA",  task: "Do an impression of someone else in the room until they guess who it is." },
-    { title: "Envelope Two",   code: "SPROUT7", task: "Balance a spoon on your nose for 20 seconds without using your hands." },
-    { title: "Envelope Three", code: "GOOSE99", task: "Say the alphabet backwards as fast as you can. Everyone else times you." },
-    { title: "Envelope Four",  code: "MUSTARD", task: "Build the tallest tower you can out of whatever's in your pockets or bag. 60 seconds." },
-    { title: "Envelope Five",  code: "WOMBAT1", task: "Give a 30-second motivational speech about a household object of your choice." }
+    { title: "Envelope One", code: "BAGUETTE",
+      task: "Pair yourselves up in twos. You have 2 minutes to gather up items you want to use.",
+      part2: "You now have 5 minutes to create a chain reaction using the objects you've gathered, and it must be started by the golf ball. Best chain reaction wins.",
+      timerSeconds: 150 },
+    { title: "Envelope Two", code: "PRINCESS", task: "In 2 teams, line up facing the back of the person in front of you. The last person on your team sees something. They draw it with their finger on the back of the person in front of them, and it passes down the line. The first person must guess. First team to guess correctly wins." },
+    { title: "Envelope Three", code: "BONTE", task: "Babush and Baguette turn their backs to the group. In any random order, everyone comes up behind them and makes a noise of at least 2 seconds in that category. Babush and Baguette guess who made each noise. The person with the most wrong guesses against them wins." }
   ];
   // ---------------------------------------
+
+  function startPart2Timer(i, seconds) {
+    const clockEl = document.getElementById(`timer-${i}`);
+    const rowEl = document.getElementById(`timer-row-${i}`);
+    const part2El = document.getElementById(`part2-${i}`);
+    let remaining = seconds;
+
+    function render() {
+      const m = Math.floor(remaining / 60);
+      const s = remaining % 60;
+      clockEl.textContent = `${m}:${String(s).padStart(2,'0')}`;
+    }
+    render();
+
+    const iv = setInterval(() => {
+      remaining--;
+      if (remaining <= 0) {
+        clearInterval(iv);
+        clockEl.textContent = "0:00";
+        rowEl.querySelector('.timer-caption').textContent = "unlocked";
+        part2El.classList.add('revealed');
+      } else {
+        render();
+      }
+    }, 1000);
+  }
 
   const container = document.getElementById('envelopes');
   const progressEl = document.getElementById('progress');
@@ -300,6 +360,13 @@
         <div class="task-inner">
           <div class="task-label">Your task</div>
           <div class="task-text">${env.task}</div>
+          ${env.part2 ? `
+          <div class="timer-row" id="timer-row-${i}">
+            <span class="timer-clock" id="timer-${i}"></span>
+            <span class="timer-caption">until the rest unlocks</span>
+          </div>
+          <div class="task-text part2" id="part2-${i}">${env.part2}</div>
+          ` : ''}
         </div>
       </div>
     `;
@@ -332,6 +399,9 @@
         openedCount++;
         if (openedCount === envelopes.length) {
           winMsg.classList.add('show');
+        }
+        if (env.part2 && env.timerSeconds) {
+          startPart2Timer(i, env.timerSeconds);
         }
       } else {
         err.classList.add('show');
